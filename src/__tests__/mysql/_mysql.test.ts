@@ -91,7 +91,7 @@ async function constraintsTest() {
 
 async function checksTest() {
   const myTable = mysqlTable(
-    'my_table', 
+    'my_table',
     {
       f1: int('f1'),
       f2: int('f2'),
@@ -99,7 +99,10 @@ async function checksTest() {
       f4: int('f4')
     },
     (tbl) => [
-      check("f1_xor_f2", sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+      check(
+        'f1_xor_f2',
+        sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`
+      )
     ]
   );
 
@@ -113,7 +116,7 @@ async function checksTest() {
 
 async function checksAndIndexesTest() {
   const myTable = mysqlTable(
-    'my_table', 
+    'my_table',
     {
       f1: int('f1'),
       f2: int('f2'),
@@ -122,7 +125,10 @@ async function checksAndIndexesTest() {
     },
     (tbl) => [
       index('key_4').on(tbl.f3),
-      check("f1_xor_f2", sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+      check(
+        'f1_xor_f2',
+        sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`
+      )
     ]
   );
 

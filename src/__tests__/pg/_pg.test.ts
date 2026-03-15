@@ -90,7 +90,10 @@ async function checksTest() {
       multiple: text('multiple').notNull().default('other text')
     },
     (tbl) => [
-      check("default_s_xor_default_n", sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`),
+      check(
+        'default_s_xor_default_n',
+        sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`
+      )
     ]
   );
 
@@ -117,8 +120,11 @@ async function checksAndIndexesTest() {
       multiple: text('multiple').notNull().default('other text')
     },
     (tbl) => [
-      index("nn").on(tbl.nn),
-      check("default_s_xor_default_n", sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`),
+      index('nn').on(tbl.nn),
+      check(
+        'default_s_xor_default_n',
+        sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`
+      )
     ]
   );
 

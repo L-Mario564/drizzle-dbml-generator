@@ -1,6 +1,12 @@
 import type { AnyColumn, Table, Relations } from 'drizzle-orm';
-import type { ForeignKey, Index, PgEnum, PrimaryKey, UniqueConstraint, Check, PgColumn, AnyPgColumn } from 'drizzle-orm/pg-core';
-import type { AnyMySqlColumn, MySqlColumn } from 'drizzle-orm/mysql-core'
+import type {
+  ForeignKey,
+  Index,
+  PgEnum,
+  PrimaryKey,
+  UniqueConstraint,
+  Check
+} from 'drizzle-orm/pg-core';
 import type {
   AnyInlineForeignKeys,
   TableName,
@@ -8,7 +14,6 @@ import type {
   ExtraConfigBuilder,
   ExtraConfigColumns
 } from './symbols';
-import { AnySQLiteColumn, SQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 export type AnyTable = Table['_']['columns'] & {
   [AnyInlineForeignKeys]: ForeignKey[];

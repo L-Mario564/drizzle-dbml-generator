@@ -28,7 +28,6 @@ import {
   isPgEnum,
   PgTable,
   Check as PgCheck,
-  ExtraConfigColumn,
   PgColumn
 } from 'drizzle-orm/pg-core';
 import {
@@ -57,8 +56,8 @@ import type {
   MySqlInlineForeignKeys,
   SQLiteInlineForeignKeys
 } from '~/symbols';
-import type { BuildQueryConfig, DrizzleEntityClass } from 'drizzle-orm';
-import type { AnyBuilder, AnyColumn, AnySchema, AnyTable } from '~/types';
+import type { AnyColumn, BuildQueryConfig } from 'drizzle-orm';
+import type { AnyBuilder, AnySchema, AnyTable } from '~/types';
 
 export abstract class BaseGenerator<
   Schema extends AnySchema = AnySchema,
@@ -165,15 +164,13 @@ export abstract class BaseGenerator<
     const extraConfigBuilder = table[ExtraConfigBuilder];
     const extraConfigColumns = table[ExtraConfigColumns];
     const extraConfig = extraConfigBuilder?.(extraConfigColumns ?? {});
-    
-    const builders = (
-      Array.isArray(extraConfig) ? extraConfig : Object.values(extraConfig ?? {})
-    )
-    .map((b: AnyBuilder) => b?.build(table))
-    .filter((b) => b !== undefined);
-    
+
+    const builders = (Array.isArray(extraConfig) ? extraConfig : Object.values(extraConfig ?? {}))
+      .map((b: AnyBuilder) => b?.build(table))
+      .filter((b) => b !== undefined);
+
     const [builtIndexes, builtChecks] = partitionArray(
-      builders, 
+      builders,
       (item) => !(is(item, PgCheck) || is(item, MySqlCheck) || is(item, SQLiteCheck))
     );
 
@@ -230,27 +227,25 @@ export abstract class BaseGenerator<
 
     if (extraConfigBuilder && builtChecks.length) {
       dbml.newLine().tab().insert('checks {').newLine();
-      
+
       for (const check of builtChecks) {
         if (is(check, PgCheck) || is(check, MySqlCheck) || is(check, SQLiteCheck)) {
-            dbml.tab(2);
-            const checkQuery = check.value.queryChunks
-              .map((chunk) => is(chunk, StringChunk)
-                ? chunk.value.join("")
-                : (
-                  is(chunk, MySqlColumn)
-                  || is(chunk, PgColumn)
-                  || is(chunk, SQLiteColumn)
-                )
-                ? chunk.name
-                : chunk)
-              .join("");
-            dbml.insert(`\`${checkQuery}\` [name: '${check.name}']`);
+          dbml.tab(2);
+          const checkQuery = check.value.queryChunks
+            .map((chunk) =>
+              is(chunk, StringChunk)
+                ? chunk.value.join('')
+                : is(chunk, MySqlColumn) || is(chunk, PgColumn) || is(chunk, SQLiteColumn)
+                  ? chunk.name
+                  : chunk
+            )
+            .join('');
+          dbml.insert(`\`${checkQuery}\` [name: '${check.name}']`);
         }
         dbml.newLine();
       }
 
-      dbml.tab().insert('}').newLine(); 
+      dbml.tab().insert('}').newLine();
     }
 
     dbml.insert('}');

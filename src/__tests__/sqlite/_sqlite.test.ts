@@ -115,7 +115,10 @@ async function checksTest() {
       f4: integer('f4')
     },
     (tbl) => [
-      check('f1_xor_f2', sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+      check(
+        'f1_xor_f2',
+        sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`
+      )
     ]
   );
 
@@ -128,7 +131,7 @@ async function checksTest() {
 }
 
 async function checksAndIndexesTest() {
-    const table = sqliteTable(
+  const table = sqliteTable(
     'my_table',
     {
       f1: integer('f1'),
@@ -138,7 +141,10 @@ async function checksAndIndexesTest() {
     },
     (tbl) => [
       index('key_4').on(tbl.f3),
-      check('f1_xor_f2', sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+      check(
+        'f1_xor_f2',
+        sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`
+      )
     ]
   );
 

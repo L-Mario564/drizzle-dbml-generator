@@ -30,10 +30,6 @@ export function partitionArray<T>(arr: T[], predicate: (item: T) => boolean): T[
   const arr1: T[] = [];
   const arr2: T[] = [];
 
-  arr.forEach(
-    (item) => predicate(item) 
-    ? arr1.push(item)
-    : arr2.push(item)
-  );
-  return [arr1, arr2]
+  arr.forEach((item) => (predicate(item) ? arr1.push(item) : arr2.push(item)));
+  return [arr1, arr2];
 }
