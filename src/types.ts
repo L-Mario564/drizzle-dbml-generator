@@ -15,12 +15,10 @@ export type AnyTable = Table['_']['columns'] & {
   [TableName]: string;
   [SchemaSymbol]: string | undefined;
   [ExtraConfigBuilder]:
-    | ((self: Record<string, AnyDialectColumn>) => Record<string, AnyBuilder>)
+    | ((self: Record<string, AnyColumn>) => Record<string, AnyBuilder>)
     | undefined;
-  [ExtraConfigColumns]: Record<string, AnyDialectColumn> | undefined;
+  [ExtraConfigColumns]: Record<string, AnyColumn> | undefined;
 };
-
-export type AnyDialectColumn = AnyColumn | AnyMySqlColumn | AnySQLiteColumn | AnyPgColumn;
 
 export type AnyBuilder = {
   build: (table: AnyTable) => UniqueConstraint | PrimaryKey | ForeignKey | Index | Check;

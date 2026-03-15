@@ -58,11 +58,11 @@ import type {
   SQLiteInlineForeignKeys
 } from '~/symbols';
 import type { BuildQueryConfig, DrizzleEntityClass } from 'drizzle-orm';
-import type { AnyBuilder, AnyDialectColumn, AnySchema, AnyTable } from '~/types';
+import type { AnyBuilder, AnyColumn, AnySchema, AnyTable } from '~/types';
 
 export abstract class BaseGenerator<
   Schema extends AnySchema = AnySchema,
-  Column extends AnyDialectColumn = AnyDialectColumn
+  Column extends AnyColumn = AnyColumn
 > {
   private readonly schema: Schema;
   private readonly relational: boolean;
@@ -198,7 +198,7 @@ export abstract class BaseGenerator<
           );
 
           const idxColumns = wrapColumns(
-            configColumns as AnyDialectColumn[],
+            configColumns as AnyColumn[],
             this.buildQueryConfig.escapeName
           );
           const idxProperties = index.config.name
@@ -234,7 +234,6 @@ export abstract class BaseGenerator<
       for (const check of builtChecks) {
         if (is(check, PgCheck) || is(check, MySqlCheck) || is(check, SQLiteCheck)) {
             dbml.tab(2);
-            console.log("Check value query chunks", check.value.queryChunks);
             const checkQuery = check.value.queryChunks
               .map((chunk) => is(chunk, StringChunk)
                 ? chunk.value.join("")
@@ -246,7 +245,6 @@ export abstract class BaseGenerator<
                 ? chunk.name
                 : chunk)
               .join("");
-            console.log("Check query", checkQuery);
             dbml.insert(`\`${checkQuery}\` [name: '${check.name}']`);
         }
         dbml.newLine();
