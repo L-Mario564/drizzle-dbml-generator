@@ -1,0 +1,10 @@
+table my_table {
+  f1 int
+  f2 int
+  f3 int
+  f4 int
+
+  checks {
+    `(f1 IS NOT NULL AND f2 IS NULL) OR (f1 IS NULL AND f2 IS NOT NULL)` [name: 'f1_xor_f2']
+  }
+}

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { compareContents } from '../utils';
 import { mysqlGenerate } from '~/generators';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   bigint,
   binary,
   boolean,
   char,
+  check,
   datetime,
   decimal,
   double,
@@ -82,6 +83,51 @@ async function constraintsTest() {
 
   const schema = { myTable };
   const out = `${pathPrefix}constraints.generated.dbml`;
+  mysqlGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksTest() {
+  const myTable = mysqlTable(
+    'my_table', 
+    {
+      f1: int('f1'),
+      f2: int('f2'),
+      f3: int('f3'),
+      f4: int('f4')
+    },
+    (tbl) => [
+      check("f1_xor_f2", sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { myTable };
+  const out = `${pathPrefix}checks.generated.dbml`;
+  mysqlGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksAndIndexesTest() {
+  const myTable = mysqlTable(
+    'my_table', 
+    {
+      f1: int('f1'),
+      f2: int('f2'),
+      f3: int('f3'),
+      f4: int('f4')
+    },
+    (tbl) => [
+      index('key_4').on(tbl.f3),
+      check("f1_xor_f2", sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { myTable };
+  const out = `${pathPrefix}checks-and-indexes.generated.dbml`;
   mysqlGenerate({ schema, out });
 
   const result = await compareContents(out);
@@ -372,6 +418,8 @@ async function realTest() {
 describe('MySQL dialect tests', () => {
   it('Outputs all native types', typesTest);
   it('Outputs all column constraints', constraintsTest);
+  it('Outputs all checks', checksTest);
+  it('Outputs all checks and indexes', checksAndIndexesTest);
   it('Outputs an inline foreign key', inlineFkTest);
   it('Outputs a foreign key', fkTest);
   it('Outputs all indexes', indexesTest);

@@ -4,6 +4,7 @@ import { sqliteGenerate } from '~/generators';
 import { relations, sql } from 'drizzle-orm';
 import {
   blob,
+  check,
   foreignKey,
   index,
   integer,
@@ -98,6 +99,51 @@ async function fkTest() {
 
   const schema = { users, posts };
   const out = `${pathPrefix}fk.generated.dbml`;
+  sqliteGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksTest() {
+  const table = sqliteTable(
+    'my_table',
+    {
+      f1: integer('f1'),
+      f2: integer('f2'),
+      f3: integer('f3'),
+      f4: integer('f4')
+    },
+    (tbl) => [
+      check('f1_xor_f2', sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { table };
+  const out = `${pathPrefix}checks.generated.dbml`;
+  sqliteGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksAndIndexesTest() {
+    const table = sqliteTable(
+    'my_table',
+    {
+      f1: integer('f1'),
+      f2: integer('f2'),
+      f3: integer('f3'),
+      f4: integer('f4')
+    },
+    (tbl) => [
+      index('key_4').on(tbl.f3),
+      check('f1_xor_f2', sql`(${tbl.f1} IS NOT NULL AND ${tbl.f2} IS NULL) OR (${tbl.f1} IS NULL AND ${tbl.f2} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { table };
+  const out = `${pathPrefix}checks-and-indexes.generated.dbml`;
   sqliteGenerate({ schema, out });
 
   const result = await compareContents(out);
@@ -293,6 +339,8 @@ async function realTest() {
 
 describe('SQLite dialect tests', () => {
   it('Outputs all native types', typesTest);
+  it('Outputs all checks', checksTest);
+  it('Outputs all checks and indexes', checksAndIndexesTest);
   it('Outputs all column constraints', constraintsTest);
   it('Outputs an inline foreign key', inlineFkTest);
   it('Outputs a foreign key', fkTest);

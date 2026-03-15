@@ -1,0 +1,19 @@
+table my_table {
+  pk integer [pk, not null]
+  nn integer [not null]
+  u integer [unique]
+  default_s text [default: 'some text']
+  default_n integer [default: 1]
+  default_now timestamp [default: `now()`]
+  default_a integer[] [default: `[1,2,3]`]
+  ai serial [not null, increment]
+  multiple text [not null, default: 'other text']
+
+  indexes {
+    nn [name: 'nn']
+  }
+
+  checks {
+    `(default_s IS NOT NULL AND default_n IS NULL) OR (default_s IS NULL AND default_n IS NOT NULL)` [name: 'default_s_xor_default_n']
+  }
+}

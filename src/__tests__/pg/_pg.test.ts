@@ -4,6 +4,7 @@ import {
   bigserial,
   boolean,
   char,
+  check,
   date,
   doublePrecision,
   foreignKey,
@@ -68,6 +69,61 @@ async function typesTest() {
 
   const schema = { myEnum, myTable };
   const out = `${pathPrefix}types.generated.dbml`;
+  pgGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksTest() {
+  const myTable = pgTable(
+    'my_table',
+    {
+      pk: integer('pk').primaryKey(),
+      nn: integer('nn').notNull(),
+      u: integer('u').unique(),
+      defaultS: text('default_s').default('some text'),
+      defaultN: integer('default_n').default(1),
+      defaultNow: timestamp('default_now').defaultNow(),
+      defaultA: integer('default_a').array().default([1, 2, 3]),
+      ai: serial('ai'),
+      multiple: text('multiple').notNull().default('other text')
+    },
+    (tbl) => [
+      check("default_s_xor_default_n", sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { myTable };
+  const out = `${pathPrefix}checks.generated.dbml`;
+  pgGenerate({ schema, out });
+
+  const result = await compareContents(out);
+  expect(result).toBe(true);
+}
+
+async function checksAndIndexesTest() {
+  const myTable = pgTable(
+    'my_table',
+    {
+      pk: integer('pk').primaryKey(),
+      nn: integer('nn').notNull(),
+      u: integer('u').unique(),
+      defaultS: text('default_s').default('some text'),
+      defaultN: integer('default_n').default(1),
+      defaultNow: timestamp('default_now').defaultNow(),
+      defaultA: integer('default_a').array().default([1, 2, 3]),
+      ai: serial('ai'),
+      multiple: text('multiple').notNull().default('other text')
+    },
+    (tbl) => [
+      index("nn").on(tbl.nn),
+      check("default_s_xor_default_n", sql`(${tbl.defaultS} IS NOT NULL AND ${tbl.defaultN} IS NULL) OR (${tbl.defaultS} IS NULL AND ${tbl.defaultN} IS NOT NULL)`),
+    ]
+  );
+
+  const schema = { myTable };
+  const out = `${pathPrefix}checks-and-indexes.generated.dbml`;
   pgGenerate({ schema, out });
 
   const result = await compareContents(out);
@@ -382,6 +438,8 @@ async function realTest() {
 describe('Postgres dialect tests', () => {
   it('Outputs all native types', typesTest);
   it('Outputs all column constraints', constraintsTest);
+  it('Outputs all checks', checksTest);
+  it('Outputs all checks and indexes', checksAndIndexesTest);
   it('Outputs an inline foreign key', inlineFkTest);
   it('Outputs a foreign key', fkTest);
   it('Outputs all indexes', indexesTest);
